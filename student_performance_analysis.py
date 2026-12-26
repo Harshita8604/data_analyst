@@ -20,13 +20,16 @@ sns.set_theme(style="whitegrid")
 
 def load_subject_data():
     """Download and load the Mathematics and Portuguese CSV files."""
-    url = "https://archive.ics.uci.edu/static/public/320/student.zip"
+    url = "https://archive.ics.uci.edu/static/public/320/student+performance.zip"
     print("Downloading dataset from the UCI Machine Learning Repository...")
     with urlopen(url, timeout=30) as response:
         archive_bytes = response.read()
 
     data = {}
-    with ZipFile(BytesIO(archive_bytes)) as archive:
+    # The CSV files sit in a second zip inside the download.
+    with ZipFile(BytesIO(archive_bytes)) as outer:
+        inner_bytes = outer.read("student.zip")
+    with ZipFile(BytesIO(inner_bytes)) as archive:
         for subject, filename in [
             ("Mathematics", "student-mat.csv"),
             ("Portuguese", "student-por.csv"),
